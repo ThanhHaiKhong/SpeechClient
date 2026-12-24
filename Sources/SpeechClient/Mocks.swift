@@ -8,6 +8,7 @@ extension SpeechClient: TestDependencyKey {
 extension SpeechClient {
     public static let noop = SpeechClient(
         speak: { _ in },
+        speakInLanguage: { _, _ in true },
         stop: {},
         isSpeaking: { false }
     )

@@ -34,6 +34,10 @@ let package = Package(
             name: "SpeechClientTests",
             dependencies: ["SpeechClient"]
         ),
+        .testTarget(
+            name: "SpeechClientLiveTests",
+            dependencies: ["SpeechClient", "SpeechClientLive"]
+        ),
     ]
 )
 
