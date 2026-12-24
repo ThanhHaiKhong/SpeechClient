@@ -4,13 +4,19 @@ A TCA dependency client wrapping `AVSpeechSynthesizer` for text-to-speech synthe
 
 ## Layout
 
-- **`SpeechClient`** — interface: `speak(_:)`, `stop()`, `isSpeaking`.
-- **`SpeechClientLive`** — `AVSpeechSynthesizer` wrapper with a `final class SpeechEngine: NSObject, AVSpeechSynthesizerDelegate, @unchecked Sendable` that bridges the delegate callbacks to a `CheckedContinuation` so `speak(_:)` reads as a plain `async` call.
+- **`SpeechClient`**: the interface, `speak(_:)`, `stop()` and `isSpeaking()`, plus `SpeechClient.Language`, which recognizes the language a text is written in (`Language(recognizedIn:)`) and names its likeliest regional code (`"zh-Hans"` gives `"zh-CN"`).
+- **`SpeechClientLive`**: a `@MainActor` `Synthesizer` (`Sessions/Synthesizer.swift`) around `AVSpeechSynthesizer`. Its delegate callbacks resume one continuation per utterance, so `speak(_:)` reads as a plain `async` call.
+
+## Behavior
+
+- Each text is read by a voice of the language it is recognized as, else by the phone's own voice.
+- On iOS the speech runs in the system's own audio session (`usesApplicationAudioSession = false`): it ducks other audio while speaking and gives it back after, and leaves the app's session alone.
+- `speak(_:)` returns when the utterance finishes, when `stop()` or a newer `speak(_:)` cuts it off, or when the calling task is cancelled, which stops the speech.
 
 ## Installation
 
 ```swift
-.package(url: "https://github.com/mahainc/SpeechClient.git", from: "0.1.0"),
+.package(url: "https://github.com/ThanhHaiKhong/SpeechClient.git", from: "0.2.0"),
 ```
 
 `SpeechClient` on feature targets; `SpeechClientLive` on the app target.
@@ -69,7 +75,7 @@ let store = TestStore(initialState: ChatBubbleFeature.State(message: "hi")) {
 
 ## Platform support
 
-- iOS 17+, macOS 14+ (AVSpeechSynthesizer is available on both)
+- iOS 17+, macOS 14+ (AVSpeechSynthesizer is available on both; the separate audio session is iOS only)
 
 ## License
 

@@ -2,3 +2,8 @@
 .swiftpm/
 .DS_Store
 Package.resolved
+
+# Local agent / clean-code review state
+.claude/
+.clean-code/
+DerivedData/
