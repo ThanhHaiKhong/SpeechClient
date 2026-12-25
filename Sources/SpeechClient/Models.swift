@@ -2,6 +2,13 @@ import Foundation
 import NaturalLanguage
 
 extension SpeechClient {
+    public enum ListeningError: Error, Equatable, Sendable {
+        case microphoneDenied
+        case languageUnavailable
+    }
+}
+
+extension SpeechClient {
     public struct Language: Sendable, Hashable {
         public let code: String
 
